@@ -1,0 +1,109 @@
+// Version: 1.0.0
+type AccountLevel__787349913 = {#detail; #header};
+type AccountType__246857537 =
+  {
+    #aset;
+    #asetLancar;
+    #asetTidakLancar;
+    #beban;
+    #ekuitas;
+    #kewajiban;
+    #kewajibanJangkaPanjang;
+    #kewajibanJangkaPendek;
+    #pendapatan
+  };
+type Account__1026151617 =
+  {
+    accountType : AccountType__246857537;
+    code : Text;
+    createdAt : Int;
+    id : Nat;
+    var isActive : Bool;
+    isSystemAccount : Bool;
+    level : AccountLevel__787349913;
+    name : Text;
+    normalBalance : NormalBalance__243622795;
+    parentId : ?Nat;
+    var updatedAt : Int
+  };
+type Data__791452850<K, V> =
+  {var count : Nat__490723111; kvs : [var ?(K, V)]};
+type Internal__8484328<K, V> =
+  {children : [var ?Node__46230540<K, V>]; data : Data__791452850<K, V>};
+type JournalEntry__526826330 =
+  {
+    createdAt : Int;
+    createdBy : Principal;
+    date : Int;
+    description : Text;
+    id : Nat;
+    lines : [JournalLine__427229766];
+    periodId : Nat;
+    reference : Text;
+    status : JournalStatus__913636906;
+    var updatedAt : Int
+  };
+type JournalLine__427229766 =
+  {
+    accountId : Nat;
+    debet : Int;
+    description : Text;
+    id : Nat;
+    journalId : Nat;
+    kredit : Int
+  };
+type JournalStatus__913636906 = {#draft; #posted; #reversed};
+type Leaf__809889148<K, V> = {data : Data__791452850<K, V>};
+type Map__158565046<K, V> = Map__297112838<K, V>;
+type Map__297112838<K, V> =
+  {var root : Node__46230540<K, V>; var size : Nat__490723111};
+type Map__605269027<K, V> = Map__158565046<K, V>;
+type Nat__490723111 = Nat__920180692;
+type Nat__920180692 = Nat;
+type Node__46230540<K, V> =
+  {#internal : Internal__8484328<K, V>; #leaf : Leaf__809889148<K, V>};
+type NormalBalance__243622795 = {#debet; #kredit};
+type PeriodType__668976594 = {#annual; #monthly; #quarterly};
+type Period__54818757 =
+  {
+    createdAt : Int;
+    endDate : Int;
+    id : Nat;
+    var isClosed : Bool;
+    var isLocked : Bool;
+    month : Nat;
+    name : Text;
+    periodType : PeriodType__668976594;
+    quarter : ?Nat;
+    startDate : Int;
+    var updatedAt : Int;
+    year : Nat
+  };
+type UserRole__1073662873 = {#admin; #guest; #user};
+actor {
+  stable accessControlState :
+    {
+      var adminAssigned : Bool;
+      userRoles : Map__605269027<Principal, UserRole__1073662873>
+    };
+  stable accountState : {var nextId : Nat};
+  stable accounts :
+    {
+      var root : Node__46230540<Nat, Account__1026151617>;
+      var size : Nat__490723111
+    };
+  stable companyConfig : {var companyName : Text};
+  stable journal :
+    {
+      var root : Node__46230540<Nat, JournalEntry__526826330>;
+      var size : Nat__490723111
+    };
+  stable journalState : {var nextEntryId : Nat; var nextLineId : Nat};
+  stable periodState : {var nextId : Nat};
+  stable periods :
+    {
+      var root : Node__46230540<Nat, Period__54818757>;
+      var size : Nat__490723111
+    };
+  stable seedState : {var done : Bool}
+};

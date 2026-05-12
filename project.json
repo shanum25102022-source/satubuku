@@ -1,0 +1,23 @@
+{
+  "overview": "A user-friendly SAP-style accounting system built for Indonesian businesses. Covers all PSAK 201-compliant financial reporting needs: Chart of Accounts, dual-entry journal transactions, and auto-generated Neraca, Laba Rugi, Arus Kas, and CaLK reports — with PDF export and role-based access control.",
+  "features": [
+    "Role-based access: Owner, Accountant, and Viewer roles with Internet Identity login",
+    "Pre-populated Indonesian Chart of Accounts aligned with PSAK 201",
+    "Dual-entry journal form with real-time debit/credit balance validation",
+    "Neraca, Laba Rugi, Laporan Arus Kas, and CaLK auto-generated reports",
+    "Period management: monthly, quarterly, annual selector with period locking",
+    "PDF export of all financial reports with company header",
+    "Dashboard with financial snapshot — Total Assets, Liabilities, and Net Income"
+  ],
+  "category": "productivity",
+  "tags": [
+    "accounting",
+    "sap",
+    "psak",
+    "indonesia",
+    "financial-reports",
+    "small-business",
+    "ukm"
+  ],
+  "last_updated": "2026-05-12T13:03:11.169Z"
+}

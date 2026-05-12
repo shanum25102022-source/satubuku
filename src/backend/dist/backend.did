@@ -1,0 +1,283 @@
+type UserRole = 
+ variant {
+   admin;
+   guest;
+   user;
+ };
+type PeriodView = 
+ record {
+   createdAt: int;
+   endDate: int;
+   id: nat;
+   isClosed: bool;
+   isLocked: bool;
+   month: nat;
+   name: text;
+   periodType: PeriodType;
+   quarter: opt nat;
+   startDate: int;
+   updatedAt: int;
+   year: nat;
+ };
+type PeriodType = 
+ variant {
+   annual;
+   monthly;
+   quarterly;
+ };
+type PeriodInput = 
+ record {
+   endDate: int;
+   month: nat;
+   name: text;
+   periodType: PeriodType;
+   quarter: opt nat;
+   startDate: int;
+   year: nat;
+ };
+type NormalBalance = 
+ variant {
+   debet;
+   kredit;
+ };
+type NeracaRow = 
+ record {
+   code: text;
+   currentPeriod: int;
+   indentLevel: nat;
+   isSummary: bool;
+   name: text;
+   priorPeriod: int;
+ };
+type Neraca = 
+ record {
+   aset: vec NeracaRow;
+   ekuitas: vec NeracaRow;
+   generatedAt: int;
+   kewajiban: vec NeracaRow;
+   periodId: nat;
+   priorPeriodId: opt nat;
+   totalAset: int;
+   totalKewajibanDanEkuitas: int;
+ };
+type LaporanArusKas = 
+ record {
+   generatedAt: int;
+   investasi: vec ArusKasRow;
+   netInvestasi: int;
+   netOperasi: int;
+   netPendanaan: int;
+   operasi: vec ArusKasRow;
+   pendanaan: vec ArusKasRow;
+   periodId: nat;
+   saldoAkhirKas: int;
+   saldoAwalKas: int;
+   totalNetArusKas: int;
+ };
+type LabaRugiRow = 
+ record {
+   code: text;
+   currentPeriod: int;
+   indentLevel: nat;
+   isSummary: bool;
+   name: text;
+   priorPeriod: int;
+ };
+type LabaRugi = 
+ record {
+   beban: vec LabaRugiRow;
+   generatedAt: int;
+   labaRugiBersih: int;
+   pendapatan: vec LabaRugiRow;
+   periodId: nat;
+   priorPeriodId: opt nat;
+   totalBeban: int;
+   totalPendapatan: int;
+ };
+type JournalSummary = 
+ record {
+   createdAt: int;
+   createdBy: principal;
+   date: int;
+   description: text;
+   id: nat;
+   periodId: nat;
+   reference: text;
+   status: JournalStatus;
+   totalDebet: int;
+   totalKredit: int;
+ };
+type JournalStatus = 
+ variant {
+   draft;
+   posted;
+   reversed;
+ };
+type JournalLineInput = 
+ record {
+   accountId: nat;
+   debet: int;
+   description: text;
+   kredit: int;
+ };
+type JournalLine = 
+ record {
+   accountId: nat;
+   debet: int;
+   description: text;
+   id: nat;
+   journalId: nat;
+   kredit: int;
+ };
+type JournalEntryView = 
+ record {
+   createdAt: int;
+   createdBy: principal;
+   date: int;
+   description: text;
+   id: nat;
+   lines: vec JournalLine;
+   periodId: nat;
+   reference: text;
+   status: JournalStatus;
+   updatedAt: int;
+ };
+type JournalEntryInput = 
+ record {
+   date: int;
+   description: text;
+   lines: vec JournalLineInput;
+   periodId: nat;
+   reference: text;
+ };
+type DashboardSummary = 
+ record {
+   kasAkhir: int;
+   labaRugiBersih: int;
+   periodId: nat;
+   totalAset: int;
+   totalBeban: int;
+   totalEkuitas: int;
+   totalKewajiban: int;
+   totalPendapatan: int;
+ };
+type CaLKSection = 
+ record {
+   content: text;
+   sectionNumber: nat;
+   title: text;
+ };
+type CaLK = 
+ record {
+   companyName: text;
+   generatedAt: int;
+   periodId: nat;
+   reportingCurrency: text;
+   sections: vec CaLKSection;
+ };
+type ArusKasRow = 
+ record {
+   amount: int;
+   category: ArusKasCategory;
+   description: text;
+   isSummary: bool;
+ };
+type ArusKasCategory = 
+ variant {
+   investasi;
+   operasi;
+   pendanaan;
+ };
+type AccountView = 
+ record {
+   accountType: AccountType;
+   code: text;
+   createdAt: int;
+   id: nat;
+   isActive: bool;
+   isSystemAccount: bool;
+   level: AccountLevel;
+   name: text;
+   normalBalance: NormalBalance;
+   parentId: opt nat;
+   updatedAt: int;
+ };
+type AccountType = 
+ variant {
+   aset;
+   asetLancar;
+   asetTidakLancar;
+   beban;
+   ekuitas;
+   kewajiban;
+   kewajibanJangkaPanjang;
+   kewajibanJangkaPendek;
+   pendapatan;
+ };
+type AccountLevel = 
+ variant {
+   detail;
+   header;
+ };
+type AccountInput = 
+ record {
+   accountType: AccountType;
+   code: text;
+   level: AccountLevel;
+   name: text;
+   normalBalance: NormalBalance;
+   parentId: opt nat;
+ };
+type AccountBalance = 
+ record {
+   accountCode: text;
+   accountId: nat;
+   accountName: text;
+   accountType: text;
+   balance: int;
+   debet: int;
+   kredit: int;
+ };
+service : {
+  _initializeAccessControl: () -> ();
+  assignCallerUserRole: (user: principal, role: UserRole) -> ();
+  closePeriod: (id: nat) -> (bool);
+  createAccount: (input: AccountInput) -> (AccountView);
+  createJournalEntry: (input: JournalEntryInput) ->
+   (variant {
+      err: text;
+      ok: JournalSummary;
+    });
+  createPeriod: (input: PeriodInput) -> (PeriodView);
+  deactivateAccount: (id: nat) -> (bool);
+  deleteAccount: (id: nat) -> (bool);
+  getAccount: (id: nat) -> (opt AccountView) query;
+  getAccountByCode: (code: text) -> (opt AccountView) query;
+  getActivePeriod: () -> (opt PeriodView) query;
+  getCallerUserRole: () -> (UserRole) query;
+  getCatatan: (periodId: nat) -> (CaLK) query;
+  getCompanyName: () -> (text) query;
+  getDashboardSummary: (periodId: nat) -> (DashboardSummary) query;
+  getJournalEntry: (id: nat) -> (opt JournalEntryView) query;
+  getLaporanArusKas: (periodId: nat) -> (LaporanArusKas) query;
+  getLaporanLabaRugi: (periodId: nat, priorPeriodId: opt nat) ->
+   (LabaRugi) query;
+  getNeracaReport: (periodId: nat, priorPeriodId: opt nat) -> (Neraca) query;
+  getPeriod: (id: nat) -> (opt PeriodView) query;
+  getTrialBalance: (periodId: nat) -> (vec AccountBalance) query;
+  isCallerAdmin: () -> (bool) query;
+  listAccounts: () -> (vec AccountView) query;
+  listJournalEntries: (filterPeriodId: opt nat, filterAccountId: opt nat,
+   filterStatus: opt JournalStatus, fromDate: opt int, toDate: opt int) ->
+   (vec JournalSummary) query;
+  listPeriods: () -> (vec PeriodView) query;
+  lockPeriod: (id: nat) -> (bool);
+  postJournalEntry: (id: nat) -> (variant {
+                                    err: text;
+                                    ok;
+                                  });
+  reopenPeriod: (id: nat) -> (bool);
+  setCompanyName: (name: text) -> ();
+  unlockPeriod: (id: nat) -> (bool);
+  updateAccount: (id: nat, input: AccountInput) -> (opt AccountView);
+}
